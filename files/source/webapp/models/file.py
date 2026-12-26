@@ -1,9 +1,18 @@
+from collections import defaultdict
+
 from django.contrib.auth import get_user_model
 from django.db import models
 from webapp.validators import MinLengthValidator
 
 
 class File(models.Model):
+    TYPES = (
+        ('general', 'Общий'),
+        ('hidden', 'Скрытый'),
+        ('access_link', 'Доступ по ссылке'),
+        ('private', 'Приватный'),
+    )
+    access = models.CharField(max_length=20, choices=TYPES, default='general')
     title = models.CharField(max_length=50, null=False, blank=False, verbose_name="Заголовок")
     file = models.FileField(null=False, blank=False, verbose_name='Файл')
     author = models.ForeignKey(get_user_model(), null=True,

@@ -35,7 +35,6 @@ class UserDetailView(DetailView):
             )
         else:
             context["published_files"] = context["author_files"]
-
         return context
 
 class UserChangeView(UserPassesTestMixin, UpdateView):
