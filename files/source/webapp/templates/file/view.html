@@ -14,7 +14,7 @@
         <div class="card-body">
             <h3 class="mt-2 mb-0 ">Title: {{ file.title }}</h3>
             <p class="card-text fg-1">file: {{ file.file }}</p>
-            <small class="fg-2">author: {{ file.author }}</small>
+            <small class="fg-2">author: {{ file.author|default:"Аноним" }}</small>
             <div>
                 {% if perms.webapp.change_file or file.author == request.user  %}
                 <a role="button" href="{% url 'webapp:file_update' file.pk %}"

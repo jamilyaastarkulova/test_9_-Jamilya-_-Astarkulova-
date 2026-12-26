@@ -1,1 +1,1 @@
-from .file_views import IndexView, FileView, FileCreateView, FileUpdateView, ArticleDeleteView
+from .file_views import IndexView, FileView, FileCreateView, FileUpdateView, FileDeleteView

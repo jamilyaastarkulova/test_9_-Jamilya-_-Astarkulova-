@@ -6,7 +6,8 @@ from webapp.validators import MinLengthValidator
 class File(models.Model):
     title = models.CharField(max_length=50, null=False, blank=False, verbose_name="Заголовок")
     file = models.FileField(null=False, blank=False, verbose_name='Файл')
-    author = models.ForeignKey(get_user_model(), related_name='articles', on_delete=models.CASCADE,verbose_name='Автор')
+    author = models.ForeignKey(get_user_model(), null=True,
+    blank=True, related_name='files', on_delete=models.CASCADE,verbose_name='Автор')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
 

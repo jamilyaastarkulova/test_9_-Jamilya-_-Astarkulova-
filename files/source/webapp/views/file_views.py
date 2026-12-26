@@ -19,8 +19,8 @@ class IndexView(ListView):
     context_object_name = 'files'
     model = File
     ordering = ['-created_at']
-    paginate_by = 3
-    paginate_orphans = 3
+    paginate_by = 10
+    paginate_orphans = 0
 
     def get_search_form(self):
         return SimpleSearchForm(self.request.GET)
@@ -36,19 +36,17 @@ class IndexView(ListView):
         return super().get(request, *args, **kwargs)
 
     def get_context_data(self, *args, **kwargs):
-        context = super().get_context_data(*args, **kwargs)
-        context['form'] = self.form
+        title = super().get_context_data(*args, **kwargs)
+        title['form'] = self.form
         if self.search_value:
-            context['query'] = urlencode({'search': self.search_value})
-            context['search'] = self.search_value
-        return context
+            title['query'] = urlencode({'search': self.search_value})
+            title['search'] = self.search_value
+        return title
 
     def get_queryset(self):
         queryset = super().get_queryset()
         if self.search_value:
-            query = (Q(title__icontains=self.search_value) |
-                     Q(content__icontains=self.search_value) |
-                     Q(author__icontains=self.search_value))
+            query = (Q(title__icontains=self.search_value))
             queryset = queryset.filter(query)
         return queryset
 
@@ -58,17 +56,19 @@ class FileView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['comments'] = self.object.comments.order_by('-created_at')
         return context
 
 
-class FileCreateView(LoginRequiredMixin, CreateView):
+class FileCreateView(CreateView):
     template_name = 'file/create.html'
     model = File
     form_class = FileForm
 
     def form_valid(self, form):
-        form.instance.author = self.request.user
+        if self.request.user.is_authenticated:
+            form.instance.author = self.request.user
+        else:
+            form.instance.author = None
         return super().form_valid(form)
 
     def get_success_url(self):

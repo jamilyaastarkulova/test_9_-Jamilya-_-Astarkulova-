@@ -1,8 +1,8 @@
-    <div class="my-3">
+<div class="my-3">
         {% if is_paginated %}
             {% include 'partial/pagination.html' %}
         {% endif %}
-    </div>
+</div>
 
     <div class="row row-cols-3">
 
@@ -10,7 +10,7 @@
             <div class="col mb-4">
                 <div class="card">
                     <div class="card-header">
-                        Author: {{ file.author }}
+                        Author: {{ file.author|default:"Аноним" }}
                     </div>
                     <div class="card-body">
                         <h4 class="card-title">{{ file.title }}</h4>
@@ -37,8 +37,8 @@
         {% endfor %}
     </div>
 
-    <div class="my-3">
+<div class="my-3">
         {% if is_paginated %}
             {% include 'partial/pagination.html' %}
         {% endif %}
-    </div>
+</div>
