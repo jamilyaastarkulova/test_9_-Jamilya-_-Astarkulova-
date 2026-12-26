@@ -4,14 +4,22 @@ from urllib.parse import urlencode
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q
-from django.http import JsonResponse, HttpResponse, HttpResponseNotAllowed
+from django.http import JsonResponse, HttpResponse, HttpResponseNotAllowed, FileResponse, Http404
 from django.urls import reverse, reverse_lazy
 from django.views import View
+from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from webapp.forms import FileForm, SimpleSearchForm
 from webapp.models import File
+
+class DownloadFile(View):
+    def get(self, request, pk, *args, **kwargs):
+        file = get_object_or_404(File, pk=pk)
+        if not file.file:
+            raise Http404()
+        return FileResponse(file.file.open("rb"), as_attachment=True, filename=file.title)
 
 
 class IndexView(ListView):

@@ -26,6 +26,9 @@
                 <a role="button"
                    href="{% url 'webapp:file_delete' file.pk %}"
                    class="btn-solid theme-danger">Удалить</a>
+                <a role="button"
+                   href="{% url 'webapp:download' file.pk %}"
+                   class="btn-solid theme-danger">Скачать</a>
                 {% endif %}
             </div>
         </div>

@@ -5,31 +5,38 @@ from django.contrib.auth.views import PasswordChangeView
 from django.core.paginator import Paginator
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views.generic import TemplateView
+from webapp.models import File
 from django.views.generic import CreateView, DetailView, UpdateView
 
 from accounts.forms import MyUserCreationForm, UserChangeForm, ProfileForm, PasswordChangeForm
 from accounts.models import Profile
 
 
-class UserDetailView(LoginRequiredMixin, DetailView):
-    model = get_user_model()
-    template_name = 'user_detail.html'
-    context_object_name = 'user_object'
-    paginate_related_by = 2
-    paginate_related_orphans = 0
 
+class UserDetailView(DetailView):
+    model = User
+    template_name = "user_detail.html"
+    context_object_name = "user_object"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        files = self.object.files.order_by('-created_at')
-        paginator = Paginator(files, self.paginate_related_by, orphans=self.paginate_related_orphans)
-        page_number = self.request.GET.get('page', 1)
-        page = paginator.get_page(page_number)
-        context['page_obj'] = page
-        context['files'] = page.object_list
-        context['is_paginated'] = page.has_other_pages()
-        return context
+        profile_user = self.object
+        context["author_files"] = (
+            File.objects.filter(author=profile_user)
+            .select_related("author")
+            .order_by("-created_at")
+        )
+        if hasattr(File, "is_public"):
+            context["published_files"] = (
+                File.objects.filter(author=profile_user, is_public=True)
+                .select_related("author")
+                .order_by("-created_at")
+            )
+        else:
+            context["published_files"] = context["author_files"]
 
+        return context
 
 class UserChangeView(UserPassesTestMixin, UpdateView):
     model = get_user_model()

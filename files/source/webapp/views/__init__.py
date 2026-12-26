@@ -1,1 +1,1 @@
-from .file_views import IndexView, OrderingUp, OrderingDown, FileView, FileCreateView, FileUpdateView, FileDeleteView
+from .file_views import IndexView, DownloadFile, OrderingUp, OrderingDown, FileView, FileCreateView, FileUpdateView, FileDeleteView

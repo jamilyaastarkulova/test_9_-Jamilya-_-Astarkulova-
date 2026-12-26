@@ -1,3 +1,13 @@
+function downloadFile(url) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+
 function makeRequest(url, onload, method) {
     let xhr = new XMLHttpRequest();
     xhr.onload = onload;

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Профиль пользователя{% endblock %}
 
@@ -18,6 +19,8 @@
     <h1>Личная страница пользователя {{ user_object.get_full_name|default:user_object.username }}</h1>
     {% if user_object.profile.avatar %}
         <img class="avatar" src="{{ user_object.profile.avatar.url }}" width="250" height="250" alt="user picture">
+    {% else %}
+        <img class="avatar" src="{% static 'img/7.jpg' %}">
     {% endif %}
     <p>Имя пользователя: {{ user_object.username }}</p>
     <p>Имя: {{ user_object.first_name }}</p>
@@ -27,6 +30,9 @@
 
 
 
-    <h2 class="text-center clear">Files автора:</h2>
-    {% include 'partial/file_list.html' %}
+    <h2 class="text-center clear">Загруженные файлы ({{ author_files|length }})</h2>
+    {% include 'partial/file_list.html' with files=author_files %}
+
+    <h2 class="text-center clear">Опубликованные файлы ({{ published_files|length }})</h2>
+    {% include 'partial/file_list.html' with files=published_files %}
 {% endblock %}
