@@ -21,11 +21,11 @@
                 {% if perms.webapp.change_file or file.author == request.user  %}
                 <a role="button" href="{% url 'webapp:file_update' file.pk %}"
                    class="btn-solid theme-success">Обновить</a>
-                {% endif %}
-                {% if perms.webapp.delete_file %}
                 <a role="button"
                    href="{% url 'webapp:file_delete' file.pk %}"
                    class="btn-solid theme-danger">Удалить</a>
+                {% endif %}
+                {% if file.access == 'general' %}
                 <a role="button"
                    href="{% url 'webapp:download' file.pk %}"
                    class="btn-solid theme-danger">Скачать</a>

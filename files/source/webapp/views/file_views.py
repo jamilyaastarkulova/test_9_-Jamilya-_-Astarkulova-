@@ -1,8 +1,9 @@
 import json
+import os
 from http import HTTPStatus
 from urllib.parse import urlencode
 
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionDenied, PermissionRequiredMixin
 from django.db.models import Q
 from django.http import JsonResponse, HttpResponse, HttpResponseNotAllowed, FileResponse, Http404
 from django.urls import reverse, reverse_lazy
@@ -14,12 +15,16 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from webapp.forms import FileForm, SimpleSearchForm
 from webapp.models import File
 
+
 class DownloadFile(View):
     def get(self, request, pk, *args, **kwargs):
         file = get_object_or_404(File, pk=pk)
+        is_owner = request.user.is_authenticated and file.author_id == request.user.id
         if not file.file:
             raise Http404()
-        return FileResponse(file.file.open("rb"), as_attachment=True, filename=file.title)
+        if file.access != "general" and not is_owner:
+            raise PermissionDenied("Нет доступа к файлу")
+        return FileResponse(file.file.open("rb"), as_attachment=True)
 
 
 class IndexView(ListView):
@@ -51,9 +56,9 @@ class IndexView(ListView):
         return title
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = super().get_queryset().filter(access="general")
         if self.search_value:
-            query = (Q(title__icontains=self.search_value))
+            query = Q(title__icontains=self.search_value)
             queryset = queryset.filter(query)
         return queryset
 
@@ -63,7 +68,6 @@ class OrderingDown(IndexView):
 class OrderingUp(IndexView):
     ordering = ['created_at']
 
-
 class FileView(DetailView):
     template_name = 'file/view.html'
     model = File
@@ -72,6 +76,11 @@ class FileView(DetailView):
         context = super().get_context_data(**kwargs)
         return context
 
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("author")
+        if self.request.user.is_authenticated:
+            return queryset.filter(Q(access="general") | Q(author=self.request.user))
+        return queryset.filter(access="general")
 
 class FileCreateView(CreateView):
     template_name = 'file/create.html'
@@ -83,7 +92,13 @@ class FileCreateView(CreateView):
             form.instance.author = self.request.user
         else:
             form.instance.author = None
+            form.instance.access = "general"
         return super().form_valid(form)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
 
     def get_success_url(self):
         return reverse('webapp:file_view', kwargs={'pk': self.object.pk})
@@ -101,6 +116,10 @@ class FileUpdateView(PermissionRequiredMixin, UpdateView):
     def get_success_url(self):
         return reverse('webapp:file_view', kwargs={'pk': self.object.pk})
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
 
 class FileDeleteView(PermissionRequiredMixin, DeleteView):
     template_name = 'file/delete.html'

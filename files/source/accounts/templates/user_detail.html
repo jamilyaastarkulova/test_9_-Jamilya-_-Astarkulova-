@@ -30,9 +30,9 @@
 
 
 
-    <h2 class="text-center clear">Загруженные файлы ({{ author_files|length }})</h2>
+    <h2 class="text-center clear">файлы автора ({{ author_files|length }})</h2>
     {% include 'partial/file_list.html' with files=author_files %}
 
-    <h2 class="text-center clear">Опубликованные файлы ({{ published_files|length }})</h2>
+    <h2 class="text-center clear">Загруженные файлы ({{ published_files|length }})</h2>
     {% include 'partial/file_list.html' with files=published_files %}
 {% endblock %}

@@ -22,19 +22,14 @@ class UserDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         profile_user = self.object
-        context["author_files"] = (
-            File.objects.filter(author=profile_user)
-            .select_related("author")
-            .order_by("-created_at")
-        )
-        if hasattr(File, "is_public"):
-            context["published_files"] = (
-                File.objects.filter(author=profile_user, is_public=True)
-                .select_related("author")
-                .order_by("-created_at")
-            )
+        base_files = File.objects.filter(author=profile_user).select_related("author")
+        if self.request.user == profile_user:
+            context["author_files"] = base_files.order_by("-created_at")
         else:
-            context["published_files"] = context["author_files"]
+            context["author_files"] = base_files.filter(access="general").order_by("-created_at")
+
+        context["published_files"] = base_files.filter(access="general").order_by("-created_at")
+        context["downloaded_files"] = File.objects.none()
         return context
 
 class UserChangeView(UserPassesTestMixin, UpdateView):
