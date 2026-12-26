@@ -21,12 +21,12 @@ class UserDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        articles = self.object.articles.order_by('-created_at')
-        paginator = Paginator(articles, self.paginate_related_by, orphans=self.paginate_related_orphans)
+        files = self.object.files.order_by('-created_at')
+        paginator = Paginator(files, self.paginate_related_by, orphans=self.paginate_related_orphans)
         page_number = self.request.GET.get('page', 1)
         page = paginator.get_page(page_number)
         context['page_obj'] = page
-        context['articles'] = page.object_list
+        context['files'] = page.object_list
         context['is_paginated'] = page.has_other_pages()
         return context
 
@@ -79,7 +79,7 @@ class UserPasswordChangeView(PasswordChangeView):
     template_name = 'user_password_change.html'
 
     def get_success_url(self):
-        return redirect('accounts:detail', pk=self.request.user.id)
+        return reverse('accounts:detail', kwargs={'pk': self.request.user.pk})
 
 class RegisterView(CreateView):
     model = User
@@ -99,6 +99,6 @@ class RegisterView(CreateView):
         if not next_url:
             next_url = self.request.POST.get('next')
         if not next_url:
-            next_url = reverse('webapp:article_list')
+            next_url = reverse('webapp:file_list')
         return next_url
 

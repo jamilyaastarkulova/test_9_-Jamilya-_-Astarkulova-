@@ -14,6 +14,8 @@
         <div class="card-body">
             <h3 class="mt-2 mb-0 ">Title: {{ file.title }}</h3>
             <p class="card-text fg-1">file: {{ file.file }}</p>
+            <p class="card-text fg-1">last data: {{ file.created_at }}</p>
+            <p class="card-text fg-1">new data: {{ file.updated_at }}</p>
             <small class="fg-2">author: {{ file.author|default:"Аноним" }}</small>
             <div>
                 {% if perms.webapp.change_file or file.author == request.user  %}

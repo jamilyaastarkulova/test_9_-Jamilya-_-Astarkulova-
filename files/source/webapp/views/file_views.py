@@ -18,7 +18,6 @@ class IndexView(ListView):
     template_name = 'file/index.html'
     context_object_name = 'files'
     model = File
-    ordering = ['-created_at']
     paginate_by = 10
     paginate_orphans = 0
 
@@ -49,6 +48,13 @@ class IndexView(ListView):
             query = (Q(title__icontains=self.search_value))
             queryset = queryset.filter(query)
         return queryset
+
+class OrderingDown(IndexView):
+    ordering = ['-created_at']
+
+class OrderingUp(IndexView):
+    ordering = ['created_at']
+
 
 class FileView(DetailView):
     template_name = 'file/view.html'

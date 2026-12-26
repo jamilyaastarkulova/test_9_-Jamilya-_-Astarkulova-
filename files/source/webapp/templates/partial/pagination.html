@@ -1,3 +1,5 @@
+<a href="{%url 'webapp:order_down' %}" role="button" class="btn-solid btn-styled theme-success">Cортировать по убыванию</a>
+    <a href="{%url 'webapp:order_up' %}" role="button" class="btn-solid btn-styled theme-success">Cортировать по возрастанию</a>
 <nav aria-label="Pagination">
     <ul class="pagination">
         <li class="page-item {% if page_obj.number == 1 %}disabled{% endif %}">

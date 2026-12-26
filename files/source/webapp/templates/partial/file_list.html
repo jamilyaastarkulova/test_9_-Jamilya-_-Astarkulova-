@@ -10,10 +10,14 @@
             <div class="col mb-4">
                 <div class="card">
                     <div class="card-header">
-                        Author: {{ file.author|default:"Аноним" }}
+                        {% if file.author %}
+                            <a href="{% url 'accounts:detail' file.author.pk %}">Author: {{ file.author }}</a>
+                        {% else %}
+                            Author: Аноним
+                        {% endif %}
                     </div>
                     <div class="card-body">
-                        <h4 class="card-title">{{ file.title }}</h4>
+                        <a href="{% url 'webapp:file_view' file.pk %}"><h4 class="card-title">{{ file.title }}</h4></a>
                         <div>
                             <a href="{% url 'webapp:file_view' file.pk %}" class="btn-solid theme-primary">Подробнее</a>
                             {% if perms.webapp.change_file or file.author == request.user %}
@@ -25,10 +29,6 @@
                                href="{% url 'webapp:file_delete' file.pk %}"
                                class="btn-solid theme-danger">Удалить</a>
                             {% endif %}
-
-                            <a role="button"
-                               href="{% url 'webapp:test' file.pk %}"
-                               class="btn-solid theme-success button_press">Нажми</a>
                         </div>
                     </div>
                 </div>
