@@ -1,23 +1,9 @@
 from rest_framework import serializers
 
-from webapp.models import Article, Status, Tag
+from webapp.models import File
 
-
-class StatusSerializer(serializers.ModelSerializer):
+class FileSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Status
-        fields = ('id', 'title')
-
-class TagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Tag
-        fields = ('id', 'name')
-
-
-class ArticleSerializer(serializers.ModelSerializer):
-    status = StatusSerializer(read_only=True)
-    tags = TagSerializer(many=True, read_only=True)
-    class Meta:
-        model = Article
-        fields = ('id', 'title', 'content', 'status', 'tags', 'author_id', 'created_at', 'updated_at')
+        model = File
+        fields = ('id', 'title', 'file', 'author_id', 'created_at', 'updated_at')
 

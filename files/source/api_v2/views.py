@@ -1,14 +1,14 @@
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated, SAFE_METHODS, IsAuthenticatedOrReadOnly
 
-from webapp.models import Article
-from api_v2.serializers import ArticleSerializer
+from webapp.models import File
+from api_v2.serializers import FileSerializer
 
-class ArticleViewSet(viewsets.ModelViewSet):
+class FileViewSet(viewsets.ModelViewSet):
     # permission_classes = [IsAuthenticated]
     permission_classes = [IsAuthenticatedOrReadOnly]
-    queryset = Article.objects.all()
-    serializer_class = ArticleSerializer
+    queryset = File.objects.all()
+    serializer_class = FileSerializer
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

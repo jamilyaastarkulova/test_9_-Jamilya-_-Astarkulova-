@@ -1,7 +1,8 @@
 from django.urls import path, include
 
-from api.views import ArticleView
+from api.views import FileView
 
 urlpatterns = [
-    path('articles/', ArticleView.as_view(), name='article-list'),
+    path('files/', FileView.as_view(), name='file-list'),
+    path("files/<int:pk>/", FileView.as_view(), name='file-view'),
 ]

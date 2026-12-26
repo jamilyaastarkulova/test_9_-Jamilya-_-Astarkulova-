@@ -1,10 +1,9 @@
 from rest_framework import serializers
 
-from webapp.models import Article
+from webapp.models import File
 
 
-class ArticleSerializer(serializers.ModelSerializer):
+class FileSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Article
-        fields = ('id', 'title', 'content', 'status', 'author_id', 'created_at', 'updated_at')
-        read_only_fields = ('status',)
+        model = File
+        fields = ('id', 'title', 'file', 'author_id', 'created_at', 'updated_at')

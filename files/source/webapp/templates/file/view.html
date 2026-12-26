@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}File{% endblock %}
+
+{% block content %}
+
+
+
+    <h1>File</h1>
+
+
+
+    <div class="card">
+        <div class="card-body">
+            <h3 class="mt-2 mb-0 ">Title: {{ file.title }}</h3>
+            <p class="card-text fg-1">file: {{ file.file }}</p>
+            <small class="fg-2">author: {{ file.author }}</small>
+            <div>
+                {% if perms.webapp.change_file or file.author == request.user  %}
+                <a role="button" href="{% url 'webapp:file_update' file.pk %}"
+                   class="btn-solid theme-success">Обновить</a>
+                {% endif %}
+                {% if perms.webapp.delete_file %}
+                <a role="button"
+                   href="{% url 'webapp:file_delete' file.pk %}"
+                   class="btn-solid theme-danger">Удалить</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

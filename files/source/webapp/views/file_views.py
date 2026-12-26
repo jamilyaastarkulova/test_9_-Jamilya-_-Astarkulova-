@@ -10,14 +10,14 @@ from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from webapp.forms import ArticleForm, SimpleSearchForm
-from webapp.models import Article
+from webapp.forms import FileForm, SimpleSearchForm
+from webapp.models import File
 
 
 class IndexView(ListView):
-    template_name = 'article/index.html'
-    context_object_name = 'articles'
-    model = Article
+    template_name = 'file/index.html'
+    context_object_name = 'files'
+    model = File
     ordering = ['-created_at']
     paginate_by = 3
     paginate_orphans = 3
@@ -52,9 +52,9 @@ class IndexView(ListView):
             queryset = queryset.filter(query)
         return queryset
 
-class ArticleView(DetailView):
-    template_name = 'article/view.html'
-    model = Article
+class FileView(DetailView):
+    template_name = 'file/view.html'
+    model = File
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -62,37 +62,37 @@ class ArticleView(DetailView):
         return context
 
 
-class ArticleCreateView(LoginRequiredMixin, CreateView):
-    template_name = 'article/create.html'
-    model = Article
-    form_class = ArticleForm
+class FileCreateView(LoginRequiredMixin, CreateView):
+    template_name = 'file/create.html'
+    model = File
+    form_class = FileForm
 
     def form_valid(self, form):
         form.instance.author = self.request.user
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse('webapp:article_view', kwargs={'pk': self.object.pk})
+        return reverse('webapp:file_view', kwargs={'pk': self.object.pk})
 
 
-class ArticleUpdateView(PermissionRequiredMixin, UpdateView):
-    template_name = 'article/update.html'
-    model = Article
-    form_class = ArticleForm
-    permission_required = 'webapp.change_article'
+class FileUpdateView(PermissionRequiredMixin, UpdateView):
+    template_name = 'file/update.html'
+    model = File
+    form_class = FileForm
+    permission_required = 'webapp.change_file'
 
     def has_permission(self):
         return super().has_permission() or self.get_object().author == self.request.user
 
     def get_success_url(self):
-        return reverse('webapp:article_view', kwargs={'pk': self.object.pk})
+        return reverse('webapp:file_view', kwargs={'pk': self.object.pk})
 
 
-class ArticleDeleteView(PermissionRequiredMixin, DeleteView):
-    template_name = 'article/delete.html'
-    model = Article
-    success_url = reverse_lazy('webapp:article_list')
-    permission_required = 'webapp.delete_article'
+class FileDeleteView(PermissionRequiredMixin, DeleteView):
+    template_name = 'file/delete.html'
+    model = File
+    success_url = reverse_lazy('webapp:file_list')
+    permission_required = 'webapp.delete_file'
 
 
 class TestView(View):
@@ -126,17 +126,17 @@ def get_token_view(request, *args, **kwargs):
     return HttpResponseNotAllowed('Only GET request are allowed')
 
 
-class ArticleApiView(View):
+class FileApiView(View):
     def get(self, request, *args, **kwargs):
-        fields = ('id', 'title', 'content', 'author', 'status', 'created_at', 'updated_at')
-        articles = Article.objects.values(*fields)
-        return JsonResponse(list(articles), safe=False)
+        fields = ('id', 'title', 'file', 'author', 'created_at', 'updated_at')
+        files = File.objects.values(*fields)
+        return JsonResponse(list(files), safe=False)
 
     def post(self, request, *args, **kwargs):
         if request.body:
             data = json.loads(request.body)
-            article = Article.objects.create(**data)
-            data['id'] = article.id
+            file = File.objects.create(**data)
+            data['id'] = file.id
             return JsonResponse(data, status=HTTPStatus.CREATED)
         else:
             return JsonResponse({'error': 'No data provided'}, status=HTTPStatus.BAD_REQUEST)
